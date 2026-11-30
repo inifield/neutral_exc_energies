@@ -1,6 +1,7 @@
 import numpy as np
 import sys
 import argparse
+import copy
 from pyscf import gto, cc, lib
 from pathlib import Path
 
@@ -62,7 +63,7 @@ max_cycle = 200
 tol = 1e-8
 BASIS = "aug-cc-pVTZ"
 spin_orb_calc = False
-RPA_calc_on = False
+RPA_calc_on = True
 
 #Function which actually performs CC-BSE calculation
 def perform_calculation(label,basis_set,tol,max_cycle,spin=False,rpa=False):
@@ -88,7 +89,7 @@ def perform_calculation(label,basis_set,tol,max_cycle,spin=False,rpa=False):
     #Perform BCCD and return the MO coefficients and doubles amplitudes
     t0 = start_timer()
     myhf = mol.HF().run()
-
+    myhf_rpa = copy.deepcopy(myhf)
     #Number of occupied and virtual spatial orbitals
     n_occ_spa = np.count_nonzero(myhf.mo_occ > 0)
     n_vir_spa = np.count_nonzero(myhf.mo_occ == 0)
@@ -139,7 +140,7 @@ def perform_calculation(label,basis_set,tol,max_cycle,spin=False,rpa=False):
         #Performs RPA calculation for singlet and triplet energies
         print("\n========== RPA ==========")
         t0 = start_timer()
-        RPA_sing, RPA_trip = RPA_calc(myhf)
+        RPA_sing, RPA_trip = RPA_calc(myhf_rpa)
         print("Singlet energies (eV):", RPA_sing)
         print("Triplet energies (eV):", RPA_trip)
         save_timer("RPA", t0, timings)

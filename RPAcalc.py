@@ -29,6 +29,7 @@ def RPA(label,basis_set, file):
     file.write(f"Triplet energies (eV): {RPA_trip}\n")
     print()
 
+labels2 = ['water']
 with open("results/RPAresults.txt","w",buffering=1) as file:
-    for label in labels:
+    for label in labels2:
         RPA(label, BASIS,file)
