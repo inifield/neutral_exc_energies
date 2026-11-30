@@ -136,6 +136,7 @@ def perform_calculation(label,basis_set,tol,max_cycle,spin=False,rpa=False):
         save_timer("Spin orbit diagonalisation", t0, timings)
 
     if rpa:
+        #Performs RPA calculation for singlet and triplet energies
         print("\n========== RPA ==========")
         t0 = start_timer()
         RPA_sing, RPA_trip = RPA_calc(myhf)

@@ -1,6 +1,5 @@
 ========== SYSTEM INFORMATION ==========
 acetylene aug-cc-pVTZ
-BCCD tolerance: 1e-08, BCCD max cycle: 200
 
 nocc:7, nvir:131
 Hartree-Fock energy, Ha: -76.84979668209974
