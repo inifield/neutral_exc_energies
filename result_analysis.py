@@ -28,7 +28,7 @@ trip_df = pd.DataFrame.from_dict(triplet_energies,orient="index")
 trip_df.index.name = "Molecules"
 trip_df.columns = [f"Excitation {i+1} (eV)" for i in range(trip_df.shape[1])]
 
-with open("questdata/ammonia.json") as file:
+with open("questdata/water.json") as file:
     data = json.load(file)
 
-print(data[0])
+print(data[0]['CIS(D)'])

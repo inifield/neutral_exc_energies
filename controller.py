@@ -39,6 +39,7 @@ def save_timer(label, start,timings):
 
     timings[label] = (cpu, wall)
 
+
 labels = sorted((p.stem for p in Path("geometries").glob("*.xyz")),key=str.casefold)
 parser = argparse.ArgumentParser()
 parser.add_argument("molecules",nargs="*",default = ["beryllium"],help="Molecule labels (default - beryllium); 'all' for all")
@@ -77,7 +78,7 @@ def perform_calculation(label,basis_set,tol,max_cycle,spin=False,rpa=False):
         basis = basis_set,
         unit = "Angstrom",
         spin=0,
-        symmetry=False,
+        symmetry=True,
         verbose=0
     )
 
@@ -122,6 +123,7 @@ def perform_calculation(label,basis_set,tol,max_cycle,spin=False,rpa=False):
     print("Singlet excitation energies (eV):", eigvals(H_sing_spa,10))
     print("\nFock and bare contribution, triplet (eV):", eigvals(ext_fock+Hbaretrip,10))
     print("Triplet excitation energies (eV):", eigvals(H_trip_spa,10))
+
     save_timer("Matrix diagonalisation",t0, timings)
 
     if spin:
