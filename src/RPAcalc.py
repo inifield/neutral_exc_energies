@@ -1,7 +1,7 @@
 from pathlib import Path
-from pyscf import gto
+from pyscf import gto, lib
 import numpy as np
-from src.RPA import RPA_calc
+from RPA import RPA_calc
 
 np.set_printoptions(precision=10, suppress=True, linewidth=100000)
 
@@ -29,7 +29,15 @@ def RPA(label,basis_set, file):
     file.write(f"Triplet energies (eV): {RPA_trip}\n")
     print()
 
-labels2 = ['water']
-with open("results/RPAresults.txt","w",buffering=1) as file:
-    for label in labels2:
+with open("RPAresults.txt","w",buffering=1) as file:
+    for label in labels:
+        t0 = (lib.logger.process_clock(), lib.logger.perf_counter())
+
         RPA(label, BASIS,file)
+
+        cpu = lib.logger.process_clock() - t0[0]
+        wall = lib.logger.perf_counter() - t0[1]
+
+        print(f"CPU time: {cpu:.6f} s, Wall time: {wall:.6f} s\n")
+
+        file.write(f"CPU time: {cpu:.6f} s, Wall time: {wall:.6f} s\n")     

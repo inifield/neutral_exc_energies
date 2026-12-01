@@ -63,7 +63,7 @@ max_cycle = 200
 tol = 1e-8
 BASIS = "aug-cc-pVTZ"
 spin_orb_calc = False
-RPA_calc_on = True
+RPA_calc_on = False
 
 #Function which actually performs CC-BSE calculation
 def perform_calculation(label,basis_set,tol,max_cycle,spin=False,rpa=False):
