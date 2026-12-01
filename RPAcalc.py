@@ -22,15 +22,18 @@ def RPA(label,basis_set, file):
         verbose=0
     )
     myhf = mol.HF().run()
-    RPA_sing, RPA_trip = RPA_calc(myhf)
-    print("Singlet energies (eV):", RPA_sing)
-    file.write(f"Singlet energies (eV): {RPA_sing}\n")
-    print("Triplet energies (eV):", RPA_trip)
-    file.write(f"Triplet energies (eV): {RPA_trip}\n")
-    print()
+    RPA_sing, RPA_trip, singlet_sym, triplet_sym = RPA_calc(myhf)
+    singlet_energies = [(sym, round(float(e), 10)) for sym, e in zip(singlet_sym, RPA_sing)]
+    triplet_energies = [(sym, round(float(e), 10)) for sym, e in zip(triplet_sym, RPA_trip)]
 
-labels2 = ['water']
-with open("RPAresults.txt","w",buffering=1) as file:
+    print("Singlet energies (eV):", singlet_energies)
+    file.write(f"Singlet energies (eV): {singlet_energies}\n")
+    print("Triplet energies (eV):", triplet_energies)
+    file.write(f"Triplet energies (eV): {triplet_energies}\n")
+
+labels2 = ['beryllium']
+with open("results/RPAresults.txt","a",buffering=1) as file:
+    file.write(f"\n{'=' * 200}\n")
     for label in labels2:
         t0 = (lib.logger.process_clock(), lib.logger.perf_counter())
 
