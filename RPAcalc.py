@@ -18,7 +18,7 @@ def RPA(label,basis_set, file):
         basis = basis_set,
         unit = "Angstrom",
         spin=0,
-        symmetry=True,
+        symmetry=False,
         verbose=0
     )
     myhf = mol.HF().run()
@@ -31,7 +31,7 @@ def RPA(label,basis_set, file):
     print("Triplet energies (eV):", triplet_energies)
     file.write(f"Triplet energies (eV): {triplet_energies}\n")
 
-labels2 = ['beryllium']
+labels2 = ['water']
 with open("results/RPAresults.txt","a",buffering=1) as file:
     file.write(f"\n{'=' * 200}\n")
     for label in labels2:
