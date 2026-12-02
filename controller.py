@@ -142,9 +142,9 @@ def perform_calculation(label,basis_set,tol,max_cycle,spin=False,rpa=False):
         #Performs RPA calculation for singlet and triplet energies
         print("\n========== RPA ==========")
         t0 = start_timer()
-        RPA_sing, RPA_trip, singlet_sym, triplet_sym = RPA_calc(myhf_rpa)
-        print("Singlet energies (eV):", [(sym, round(float(e), 10)) for sym, e in zip(singlet_sym, RPA_sing)])
-        print("Triplet energies (eV):", [(sym, round(float(e), 10)) for sym, e in zip(triplet_sym, RPA_trip)])
+        RPA_sing, RPA_trip = RPA_calc(myhf_rpa)
+        print("Singlet energies (eV):", RPA_sing)
+        print("Triplet energies (eV):", RPA_trip)
         save_timer("RPA", t0, timings)
         
 
