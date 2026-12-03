@@ -3,6 +3,7 @@ import sys
 import argparse
 import copy
 from pyscf import gto, cc, lib
+from pyscf.data.elements import chemcore
 from pathlib import Path
 
 from src.BSE_Helper import lowest_eigvals as eigvals
@@ -63,11 +64,12 @@ else:
 max_cycle = 200
 tol = 1e-8
 BASIS = "aug-cc-pVTZ"
+frozen_core = True
 spin_orb_calc = False
 RPA_calc_on = False
 
 #Function which actually performs CC-BSE calculation
-def perform_calculation(label,basis_set,tol,max_cycle,spin=False,rpa=False):
+def perform_calculation(label,basis_set,tol,max_cycle,frozen=True,spin=False,rpa=False):
 
     timings = {}
     xyz_file = Path("geometries") / f"{label}.xyz"
@@ -92,25 +94,34 @@ def perform_calculation(label,basis_set,tol,max_cycle,spin=False,rpa=False):
     myhf = mol.HF().run()
     myhf_rpa = copy.deepcopy(myhf)
     #Number of occupied and virtual spatial orbitals
-    n_occ_spa = np.count_nonzero(myhf.mo_occ > 0)
+    n_occ_tot = np.count_nonzero(myhf.mo_occ > 0)
     n_vir_spa = np.count_nonzero(myhf.mo_occ == 0)
 
-    print(f'nocc:{n_occ_spa}, nvir:{n_vir_spa}')
+    if frozen:
+        n_frozen = chemcore(mol)
+        if label.casefold() == 'beryllium':
+            n_frozen = 0
+    else:
+        n_frozen = 0
+
+    print(f'nocc:{n_occ_tot-n_frozen}, nvir:{n_vir_spa}, nfrozen:{n_frozen}')
 
     print("Hartree-Fock energy, Ha:", myhf.e_tot)
     save_timer("HF", t0, timings)
 
     t0 = start_timer()
-    mycc = cc.BCCD(myhf, max_cycle = max_cycle, conv_tol_normu=tol).run()
+    mycc = cc.BCCD(myhf, frozen=n_frozen,max_cycle = max_cycle, conv_tol_normu=tol).run()
     print("\nBCCD energy, Ha:", mycc.e_tot)
     print("Correlation energy, Ha:", mycc.e_corr)
-    mo = mycc.mo_coeff
+    mo_full = mycc.mo_coeff
+    mo_act = mo_full[:,mycc.get_frozen_mask()]
+    n_occ_spa = mycc.nocc
     t2 = mycc.t2
     save_timer("BCCD", t0, timings)
 
     #Performs spin-adapted (spatial) calculation and returns lowest singlet/triplet excitation energies as well as modified Koopman's IP/EAs
     t0 = start_timer()
-    H_sing_spa,H_trip_spa,ext_fock, Hbaresing,_, Hbaretrip,_, F_ij, F_ab,_,_,_,_ = CC_BSE_spatial(mol,mo,t2,n_occ_spa,n_vir_spa)
+    H_sing_spa,H_trip_spa,ext_fock, Hbaresing,_, Hbaretrip,_, F_ij, F_ab,_,_,_,_ = CC_BSE_spatial(mol,mo_act,mo_full,t2,n_occ_tot,n_occ_spa,n_vir_spa)
     save_timer("CC-BSE", t0, timings)
 
     t0 = start_timer()
@@ -129,7 +140,7 @@ def perform_calculation(label,basis_set,tol,max_cycle,spin=False,rpa=False):
     if spin:
         #Performs spin-orbital calculation and projects out singlet/triplet excitation energies
         t0 = start_timer()
-        _,H_sing_spin,H_trip_spin,_,_,_,_,_,_,_ = CC_BSE_spin(mol,mo,t2,n_occ_spa,n_vir_spa)
+        _,H_sing_spin,H_trip_spin,_,_,_,_,_,_,_ = CC_BSE_spin(mol,mo_act,mo_full,t2,n_occ_tot,n_occ_spa,n_vir_spa)
         save_timer("Spin orbit CC-BSE", t0, timings)
 
         t0 = start_timer()
@@ -168,11 +179,11 @@ for label in selected:
             original_stdout = sys.stdout
             sys.stdout = Tee(output_file)
             try:
-                perform_calculation(label,BASIS,tol,max_cycle,spin_orb_calc,RPA_calc_on)
+                perform_calculation(label,BASIS,tol,max_cycle,frozen_core,spin_orb_calc,RPA_calc_on)
             finally:
                 sys.stdout = original_stdout
     else:
-        perform_calculation(label,BASIS,tol,max_cycle,spin_orb_calc,RPA_calc_on)
+        perform_calculation(label,BASIS,tol,max_cycle,frozen_core,spin_orb_calc,RPA_calc_on)
 
 
 

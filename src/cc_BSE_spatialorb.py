@@ -36,13 +36,13 @@ def build_hbse_singtrip(F_ij, F_ab, t2_spa, govvo, govov, goovv,n_occ_spa,n_vir_
     return hbse_sing, hbse_trip, ext_fock, Hbaresing, Ht2sing, Hbaretrip, Ht2trip
 
 
-def CC_BSE_spatial(mol,mo,t2_spa,n_occ_spa,n_vir_spa):
+def CC_BSE_spatial(mol,mo_act,mo_full,t2_spa,n_occ_tot,n_occ_spa,n_vir_spa):
     
     eri_ao = mol.intor('int2e') # two e integral
     eri_ao = np.einsum("pqrs->prqs", eri_ao, optimize="optimal")    # Convert to Physicist's notation
 
-    core_spatialorbs = mo[:, :n_occ_spa]
-    vir_spatialorbs = mo[:, n_occ_spa:]
+    core_spatialorbs = mo_act[:, :n_occ_spa]
+    vir_spatialorbs = mo_act[:, n_occ_spa:]
 
     # Build required two electron integrals
     goovv,_,_,govvo,govov = helper.build_double_ints(core_spatialorbs,vir_spatialorbs,eri_ao)
@@ -51,8 +51,10 @@ def CC_BSE_spatial(mol,mo,t2_spa,n_occ_spa,n_vir_spa):
     selfener_occ, selfener_vir = get_selfenergy_spatial(t2_spa,goovv) # n_occ x n_occ, n_vir x n_vir
 
     # build Fock matrix
-    fock_occ, fock_vir = helper.bccd_fock_mat(mol, mo, n_occ_spa, n_vir_spa,spin=False) # n_occ x n_occ, n_vir x n_vir
-
+    fock_occ, fock_vir = helper.bccd_fock_mat(mol, mo_full, n_occ_tot, n_vir_spa,spin=False) # n_occ x n_occ, n_vir x n_vir
+    n_frozen = n_occ_tot - n_occ_spa
+    fock_occ = fock_occ[n_frozen:, n_frozen:]
+    
     # build extended Fock matrices
     F_ij = selfener_occ + fock_occ
     F_ab = selfener_vir + fock_vir 
