@@ -11,5 +11,5 @@ e.g. 'python -m controller beryllium water ammonia'
 Calling no molecules defaults to beryllium. Calling 'python -m controller all' runs all the geometries defined. The --save argument appends the results to the .txt files in /results.
 e.g. 'python -m controller h2 --save' adds the latest results to results/H2.txt
 
-Data is compared to a variety of methods using data from the QUEST database (https://github.com/pfloos/QUESTDB.git - dc2ce7b 2026-11-23)
+Data is compared to a variety of methods using data from the QUEST database (https://github.com/pfloos/QUESTDB.git - dc2ce7b 2026-11-23). QUEST data is compared for aug-cc-pVTZ and frozen core (large frozen core convention for row 3 main group; no frozen core for Be)
 

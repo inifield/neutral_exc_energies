@@ -78,7 +78,7 @@ def perform_calculation(label,basis_set,tol,max_cycle,spin=False,rpa=False):
         basis = basis_set,
         unit = "Angstrom",
         spin=0,
-        symmetry=True,
+        symmetry=False,
         verbose=0
     )
 
